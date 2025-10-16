@@ -7,22 +7,21 @@ stages:
 - stage: BuildApp
   displayName: Build Apps
   jobs:
-  # - job: ManualApproval
-  #   displayName: Manual Approval
-  #   pool: server
-  #   timeoutInMinutes: 2
-  #   steps:
-  #     - task: ManualValidation@1
-  #       inputs:
-  #         notifyUsers: 'chethanp4888@outlook.com'
-  #         instructions: 'Approve the request on validation'
-  #         onTimeout: 'resume' 
+  - job: ManualApproval
+    displayName: Manual Approval
+    pool: server
+    timeoutInMinutes: 2
+    steps:
+      - task: ManualValidation@1
+        inputs:
+          notifyUsers: 'chethanp4888@outlook.com'
+          instructions: 'Approve the request on validation'
+          onTimeout: 'resume' 
           
   - job: BuildFrontendApp
     displayName: Build Frontend App
-    dependsOn: []
-    # dependsOn: ManualApproval
-    # pool: azure-test
+    dependsOn: ManualApproval
+    pool: azure-test
     steps:
     - script: echo building frontend app
       displayName: build frontend app
@@ -39,7 +38,7 @@ stages:
 
 - stage: DeployDev
   displayName: Deploy to DEV environment
-  dependsOn: []
+  dependsOn: buildapp
   jobs:
   - job: DeployFrontendDev
     displayName: Deploy frontend to DEV
@@ -55,7 +54,7 @@ stages:
 
 - stage: DeployProd
   displayName: Deploy to PROD environment
-  dependsOn: []
+  dependsOn: deploydev
   #  pool:
   #    vmImage: 'macOS-10.14'
   jobs:
